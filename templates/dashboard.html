@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard - POS Resto TBK</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="{{ url_for('static', filename='dashboard.css') }}"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #f7f7f7;
+      }
+      .sidebar {
+        min-height: 100vh;
+        background: #212529;
+        color: #fff;
+        padding-top: 2rem;
+      }
+      .sidebar .nav-link {
+        color: #fff;
+        margin-bottom: 1rem;
+        font-weight: 500;
+      }
+      .sidebar .nav-link.active,
+      .sidebar .nav-link:hover {
+        background: #ff7a00;
+        color: #fff;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav
+      class="navbar navbar-expand-lg navbar-dark bg-dark position-relative"
+      style="min-height: 64px"
+    >
+      <div class="container-fluid">
+        <span class="navbar-brand fs-4" style="letter-spacing: 1px"
+          >POS Resto TBK</span
+        >
+        <div
+          class="d-flex align-items-center position-absolute"
+          style="right: 24px; top: 12px"
+        >
+          <span class="navbar-text text-white me-3" style="font-size: 1.1rem">
+            <i class="bi bi-person-circle me-1"></i>
+            <span style="font-weight: 500">{{ username }}</span>
+          </span>
+          <a
+            href="{{ url_for('logout') }}"
+            class="btn btn-orange btn-sm px-4 py-2 shadow-sm"
+            style="font-weight: 600; border-radius: 8px; letter-spacing: 0.5px"
+            >Logout <i class="bi bi-box-arrow-right ms-1"></i
+          ></a>
+        </div>
+      </div>
+    </nav>
+    <div class="container-fluid">
+      <div class="row">
+        <nav
+          class="col-md-2 d-none d-md-block sidebar"
+          style="font-size: 1.18rem; box-shadow: 2px 0 12px #ff7a0022"
+        >
+          <div
+            class="position-sticky d-flex flex-column align-items-center"
+            style="height: 100vh"
+          >
+            <div class="my-4 text-center">
+              <img
+                src="/static/logo.png"
+                alt="Logo"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  border-radius: 12px;
+                  box-shadow: 0 2px 8px #ff7a0033;
+                "
+              />
+              <div
+                class="fw-bold mt-2"
+                style="color: #ff7a00; font-size: 1.25rem; letter-spacing: 1px"
+              >
+                Kasir TBK
+              </div>
+              <div class="text-muted small" style="font-size: 0.95rem">
+                Sistem POS Modern
+              </div>
+            </div>
+            <ul class="nav flex-column w-100 px-2">
+              <li class="nav-item mb-2">
+                <a
+                  class="nav-link active"
+                  href="#"
+                  data-menu="penjualan"
+                  style="font-weight: 600"
+                  ><i class="bi bi-cash-coin me-2"></i>Kasir / Penjualan</a
+                >
+              </li>
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="#" data-menu="produk"
+                  ><i class="bi bi-box-seam me-2"></i>Produk</a
+                >
+              </li>
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="#" data-menu="kategori"
+                  ><i class="bi bi-tags me-2"></i>Kategori</a
+                >
+              </li>
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="#" data-menu="laporan"
+                  ><i class="bi bi-graph-up-arrow me-2"></i>Laporan</a
+                >
+              </li>
+            </ul>
+            <div
+              class="mt-auto mb-4 text-center text-muted small"
+              style="font-size: 0.95rem; opacity: 0.7"
+            >
+              © 2026 TBK POS
+            </div>
+          </div>
+        </nav>
+        <main class="col-md-10 ms-sm-auto px-4 py-4">
+          <div
+            id="content-penjualan"
+            class="main-content"
+            style="background: #fffbe9"
+          >
+            <h2
+              class="mb-4"
+              style="color: #ff7a00; font-weight: 900; letter-spacing: 1px"
+            >
+              Penjualan / Kasir
+            </h2>
+            <div
+              class="mb-4"
+              style="
+                background: #fff3e0;
+                border: 1.5px solid #ffb347;
+                color: #222;
+                border-radius: 8px;
+                padding: 12px 18px;
+                font-size: 1.1rem;
+              "
+            >
+              <i class="bi bi-info-circle me-2" style="color: #ff7a00"></i
+              ><span style="color: #222"
+                >Pilih produk untuk transaksi penjualan.</span
+              >
+            </div>
+            <!-- Category Filter -->
+            <div class="mb-4 d-flex gap-3">
+              <button
+                class="btn btn-orange filter-btn"
+                data-category="all"
+                style="font-weight: 700"
+              >
+                Semua
+              </button>
+              <button
+                class="btn btn-outline-warning filter-btn"
+                data-category="1"
+                style="font-weight: 700"
+              >
+                Makanan
+              </button>
+              <button
+                class="btn btn-outline-warning filter-btn"
+                data-category="2"
+                style="font-weight: 700"
+              >
+                Minuman
+              </button>
+            </div>
+            <div class="row g-4" id="produk-list">
+              {% for product in products %}
+              <div
+                class="col-md-4 produk-item"
+                data-category="{{ product.category_id }}"
+              >
+                <div
+                  class="card shadow-sm border-0"
+                  style="border-radius: 18px"
+                >
+                  <img
+                    src="{{ url_for('static', filename='produk/' ~ (product.image_path if product.image_path else 'default.jpg')) }}"
+                    alt="{{ product.name }}"
+                    class="card-img-top mx-auto mt-3"
+                    style="
+                      width: 120px;
+                      height: 120px;
+                      object-fit: cover;
+                      border-radius: 14px;
+                      box-shadow: 0 2px 8px #ff7a0033;
+                    "
+                    onerror="
+                      this.onerror = null;
+                      this.src = '/static/produk/default.jpg';
+                    "
+                  />
+                  <div class="card-body text-center p-4">
+                    <h5
+                      class="mb-2"
+                      style="
+                        color: #ff7a00;
+                        font-weight: 700;
+                        font-size: 1.35rem;
+                      "
+                    >
+                      {{ product.name }}
+                    </h5>
+                    <p
+                      class="mb-1"
+                      style="color: #222; font-size: 1.1rem; font-weight: 500"
+                    >
+                      Rp {{ '{:,.0f}'.format(product.price|float) }}
+                    </p>
+                    <span
+                      class="badge bg-warning text-dark mb-3"
+                      style="font-size: 1rem; font-weight: 600"
+                      >Stok: {{ product.stock }}</span
+                    >
+                    <button
+                      class="btn btn-orange w-100 py-2 mt-2"
+                      style="
+                        font-weight: 700;
+                        font-size: 1.1rem;
+                        letter-spacing: 0.5px;
+                      "
+                    >
+                      Pilih
+                    </button>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          />
+          <div id="content-produk" class="main-content d-none">
+            <h2
+              class="mb-4"
+              style="color: #ff7a00; font-weight: 800; letter-spacing: 1px"
+            >
+              Produk
+            </h2>
+            <div
+              class="alert alert-info mb-4"
+              style="background: #fff7ef; border-color: #ffb347; color: #ff7a00"
+            >
+              Manajemen produk/menu.
+            </div>
+            <!-- Konten produk -->
+          </div>
+          <div id="content-kategori" class="main-content d-none">
+            <h2
+              class="mb-4"
+              style="color: #ff7a00; font-weight: 800; letter-spacing: 1px"
+            >
+              Kategori
+            </h2>
+            <div
+              class="alert alert-info mb-4"
+              style="background: #fff7ef; border-color: #ffb347; color: #ff7a00"
+            >
+              Manajemen kategori produk.
+            </div>
+            <!-- Konten kategori -->
+          </div>
+          <div id="content-laporan" class="main-content d-none">
+            <h2
+              class="mb-4"
+              style="color: #ff7a00; font-weight: 800; letter-spacing: 1px"
+            >
+              Laporan
+            </h2>
+            <div
+              class="alert alert-info mb-4"
+              style="background: #fff7ef; border-color: #ffb347; color: #ff7a00"
+            >
+              Laporan penjualan dan aktivitas.
+            </div>
+            <!-- Konten laporan -->
+          </div>
+        </main>
+        <script>
+          // Sidebar dinamis
+          document.addEventListener("DOMContentLoaded", function () {
+            const menuLinks = document.querySelectorAll(
+              ".sidebar .nav-link[data-menu]",
+            );
+            const contents = {
+              penjualan: document.getElementById("content-penjualan"),
+              produk: document.getElementById("content-produk"),
+              kategori: document.getElementById("content-kategori"),
+              laporan: document.getElementById("content-laporan"),
+            };
+            menuLinks.forEach((link) => {
+              link.addEventListener("click", function (e) {
+                e.preventDefault();
+                menuLinks.forEach((l) => l.classList.remove("active"));
+                this.classList.add("active");
+                Object.values(contents).forEach((c) =>
+                  c.classList.add("d-none"),
+                );
+                const menu = this.getAttribute("data-menu");
+                if (contents[menu]) contents[menu].classList.remove("d-none");
+              });
+            });
+
+            // Category filter logic
+            const filterBtns = document.querySelectorAll(".filter-btn");
+            const produkItems = document.querySelectorAll(".produk-item");
+            filterBtns.forEach((btn) => {
+              btn.addEventListener("click", function () {
+                filterBtns.forEach((b) => b.classList.remove("btn-orange"));
+                filterBtns.forEach((b) =>
+                  b.classList.add("btn-outline-warning"),
+                );
+                this.classList.remove("btn-outline-warning");
+                this.classList.add("btn-orange");
+                const cat = this.getAttribute("data-category");
+                produkItems.forEach((item) => {
+                  if (
+                    cat === "all" ||
+                    item.getAttribute("data-category") === cat
+                  ) {
+                    item.style.display = "";
+                  } else {
+                    item.style.display = "none";
+                  }
+                });
+              });
+            });
+            // Set default filter to 'Semua'
+            document.querySelector('.filter-btn[data-category="all"]').click();
+          });
+        </script>
+        <main class="col-md-10 ms-sm-auto px-4 py-4">
+          <h3>Penjualan</h3>
+          <div class="alert alert-info">
+            Halaman penjualan utama. Silakan pilih produk dan lakukan transaksi.
+          </div>
+          <!-- Konten kasir/penjualan bisa dikembangkan di sini -->
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
